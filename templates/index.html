@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1 class="header">Text Summarizer</h1>
+        <div class="innerContainer flex">
+            
+            <div class="inputBox">
+                <form method="POST" enctype="multipart/form-data">
+                    <label for="summarization_type">Choose Type:</label>
+                    <select name="summarization_type" id="summarization_type">
+                        <option value="1">Abstract Summarization</option>
+                        <option value="2">Extractive Summarization</option>
+                    </select>
+                    <label for="length_type">Summary Length:</label>
+                    <select name="length_type" id="length_type">
+                        <option value="1">Short</option>
+                        <option value="2">Medium</option>
+                        <option value="3">Large</option>
+                    </select>
+                    <label for="text">Enter Text:</label>
+                    <div class="inputbox_btns">
+                        <textarea class="textarea" name="text" id="text" rows="5" required>{{ text }}</textarea>
+                        <div class="btnContainer">
+                            <input type="file" name="file" id="fileInput" accept=".txt" style="display:none" />
+                            <div class="UploadDoc">
+                                <button type="button" class="UploadDoc" id="uploadButton" onclick="document.getElementById('fileInput').click()">
+                                    <i class="fas fa-upload"></i> Upload Doc
+                                </button>
+                            </div>
+                            <div class="btns">
+                                <button type="button" class="Clear" onclick="clearText()">Clear Doc</button>
+                                <button type="submit">Summarize</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+           
+            <div class="outputBox">
+                <h3>Summary:</h3>
+                <p class="showOutput" id="summary">{{summary}}</p> <!-- Initially empty or placeholder -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function clearText() {
+            document.getElementById('text').value = ''; 
+            document.querySelector('.showOutput').innerHTML = ''; 
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadButton').style.display = 'inline-block';
+        }
+
+        document.getElementById('text').addEventListener('input', function() {
+            var text = document.getElementById('text').value;
+            if (text.trim().length > 0) {
+                document.getElementById('uploadButton').style.display = 'none';
+            } else {
+                document.getElementById('uploadButton').style.display = 'inline-block';
+            }
+        });
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            let text = document.getElementById('text').value.trim();
+            let fileInput = document.getElementById('fileInput');
+            
+            if (!text && fileInput.files.length === 0) {
+                e.preventDefault(); 
+                alert("Please provide text or upload a document.");
+            } else {
+                
+                const summaryElement = document.getElementById('summary');
+                summaryElement.textContent = 'Summarizing... Please wait...';
+            }
+        });
+
+        document.getElementById('fileInput').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                console.log('File selected:', file);
+                document.querySelector('form').submit();
+            }
+        });
+
+        document.querySelector('form').addEventListener('submit', function() {
+            const summaryElement = document.getElementById('summary');
+            summaryElement.textContent = 'Summarizing... Please wait...'; 
+        });
+
+    
+    </script>
+</body>
+</html>
